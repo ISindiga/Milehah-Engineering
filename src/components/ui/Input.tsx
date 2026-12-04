@@ -1,4 +1,4 @@
-import { forwardRef, InputHTMLAttributes, TextareaHTMLAttributes, LabelHTMLAttributes } from 'react';
+import { forwardRef, InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import { cn } from '../../utils';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {

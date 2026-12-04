@@ -72,7 +72,10 @@ export function ServicesPage() {
                 role="tab"
                 aria-selected={false}
               >
-                {serviceIcons[category.icon] && <serviceIcons[category.icon] className="h-4 w-4 inline mr-1.5" />}
+                {(() => {
+  const Icon = serviceIcons[category.icon];
+  return Icon ? <Icon className="h-4 w-4 inline mr-1.5" /> : null;
+})()}
                 {category.label}
               </motion.button>
             ))}
