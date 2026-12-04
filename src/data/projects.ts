@@ -1,0 +1,90 @@
+import { Project } from '../types';
+
+export const projects: Project[] = [
+  {
+    id: 'sagana-epz',
+    name: 'Sagana EPZ',
+    location: 'Sagana, Kenya',
+    description: 'Comprehensive electrical and security installation for the Sagana Export Processing Zone facility, including power distribution, lighting, CCTV surveillance, and access control systems.',
+    images: [
+      '/images/projects/sagana-1.jpg',
+      '/images/projects/sagana-2.jpg',
+      '/images/projects/sagana-3.jpg',
+      '/images/projects/sagana-4.jpg',
+      '/images/projects/sagana-5.jpg',
+      '/images/projects/sagana-6.jpg',
+    ],
+    services: ['Electrical Installations', 'Lighting Solutions', 'CCTV Surveillance Systems', 'Access Control Systems'],
+    category: 'industrial',
+    featured: true,
+  },
+  {
+    id: 'nyakach',
+    name: 'Nyakach',
+    location: 'Nyakach, Kenya',
+    description: 'Residential and community infrastructure project featuring electrical installations, lighting solutions, gate automation, and perimeter security systems.',
+    images: [
+      '/images/projects/nyakach-1.jpg',
+      '/images/projects/nyakach-2.jpg',
+      '/images/projects/nyakach-3.jpg',
+      '/images/projects/nyakach-4.jpg',
+      '/images/projects/nyakach-5.jpg',
+      '/images/projects/nyakach-6.jpg',
+    ],
+    services: ['Electrical Installations', 'Lighting Solutions', 'Gate Automation', 'Electric Fence & Intruder Alarm Systems'],
+    category: 'residential',
+    featured: true,
+  },
+  {
+    id: 'machakos',
+    name: 'Machakos',
+    location: 'Machakos, Kenya',
+    description: 'Commercial building project with structured cabling, networking infrastructure, smart lighting, and integrated security systems.',
+    images: [
+      '/images/projects/machakos-1.jpg',
+      '/images/projects/machakos-2.jpg',
+      '/images/projects/machakos-3.jpg',
+      '/images/projects/machakos-4.jpg',
+    ],
+    services: ['Networking & Structured Cabling', 'Lighting Solutions', 'CCTV Surveillance Systems', 'Access Control Systems'],
+    category: 'commercial',
+    featured: true,
+  },
+  {
+    id: 'thika',
+    name: 'Thika',
+    location: 'Thika, Kenya',
+    description: 'Industrial facility upgrade including electrical system modernization, CCTV surveillance, electric fencing, and building automation.',
+    images: [
+      '/images/projects/thika-1.jpg',
+      '/images/projects/thika-2.jpg',
+      '/images/projects/thika-3.jpg',
+      '/images/projects/thika-4.jpg',
+    ],
+    services: ['Electrical Installations', 'CCTV Surveillance Systems', 'Electric Fence & Intruder Alarm Systems', 'Smart Home & Building Automation'],
+    category: 'industrial',
+    featured: true,
+  },
+  {
+    id: 'syokimau',
+    name: 'Syokimau',
+    location: 'Syokimau, Kenya',
+    description: 'Residential estate development with comprehensive electrical, lighting, gate automation, and smart home automation across multiple units.',
+    images: [
+      '/images/projects/syokimau-1.jpg',
+      '/images/projects/syokimau-2.jpg',
+      '/images/projects/syokimau-3.jpg',
+      '/images/projects/syokimau-4.jpg',
+    ],
+    services: ['Electrical Installations', 'Lighting Solutions', 'Gate Automation', 'Smart Home & Building Automation'],
+    category: 'residential',
+    featured: true,
+  },
+];
+
+export const projectCategories = [
+  { id: 'all', label: 'All Projects' },
+  { id: 'commercial', label: 'Commercial' },
+  { id: 'residential', label: 'Residential' },
+  { id: 'industrial', label: 'Industrial' },
+];
