@@ -18,11 +18,11 @@ With a strong commitment to excellence, technical expertise, and customer satisf
 };
 
 export const navItems = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  { label: 'Services', href: '/services' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Home', href: '/', anchor: 'home' },
+  { label: 'About', href: '/about', anchor: 'about' },
+  { label: 'Services', href: '/services', anchor: 'services' },
+  { label: 'Projects', href: '/projects', anchor: 'projects' },
+  { label: 'Contact', href: '/contact', anchor: 'contact' },
 ];
 
 export const footerLinks = {

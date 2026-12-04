@@ -1,0 +1,15 @@
+# Milehah Engineering - Robots.txt
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://milehah.com/sitemap.xml
+
+# Disallow private/admin areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /*.json$
+Disallow: /*.xml$
+
+# Crawl-delay for respectful crawling
+Crawl-delay: 10

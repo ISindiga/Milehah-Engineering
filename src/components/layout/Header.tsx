@@ -1,64 +1,119 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Phone, Mail, MessageSquare } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { companyInfo, navItems } from '../../data/company';
+import { Logo } from '../common/Logo';
 import { cn } from '../../utils';
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  
+  const navRef = useRef<HTMLElement>(null);
+  const isHomePage = location.pathname === '/';
+
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-  
+
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
-  
+
+  // Scroll spy for active section highlighting (only on home page)
+  useEffect(() => {
+    if (!isHomePage) return;
+
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = navRef.current?.querySelectorAll('[data-nav-link]');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinks?.forEach((link) => {
+              const href = link.getAttribute('href');
+              if (href === `#${id}` || (id === 'home' && href === '/')) {
+                link.classList.add('text-brand-orange');
+                link.classList.remove('text-brand-navy');
+              } else {
+                link.classList.remove('text-brand-orange');
+                link.classList.add('text-brand-navy');
+              }
+            });
+          }
+        });
+      },
+      { rootMargin: '-20% 0px -60% 0px', threshold: 0.1 }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [isHomePage]);
+
   const whatsappUrl = `https://wa.me/${companyInfo.whatsapp}`;
-  
+
+  // Build href based on whether we're on home page (use anchors) or other pages (use full routes)
+  const getNavHref = (item: typeof navItems[0]) => {
+    if (isHomePage && item.anchor) {
+      return `#${item.anchor}`;
+    }
+    return item.href;
+  };
+
+  // Check if nav item is active
+  const isNavActive = (item: typeof navItems[0]) => {
+    if (isHomePage && item.anchor) {
+      // On home page, check scroll position via IntersectionObserver
+      return false; // Handled by scroll spy
+    }
+    return location.pathname === item.href;
+  };
+
   return (
     <header className={cn(
       'fixed top-0 left-0 right-0 z-50 transition-all duration-normal',
       isScrolled ? 'bg-white/95 backdrop-blur-md shadow-sm' : 'bg-transparent'
     )}>
-      <nav className="relative" aria-label="Main navigation">
+      <nav ref={navRef} className="relative" aria-label="Main navigation">
         <Container>
-          <div className="flex items-center justify-between h-16 md:h-20">
-            <Link to="/" className="flex items-center gap-2 z-10" aria-label="Milehah Engineering Home">
-              <img src="/images/logo.png" alt="" className="h-10 w-auto" width="120" height="40" />
-            </Link>
-            
+          <div className="flex items-center justify-between h-16 md:h-18">
+            <Logo variant={isScrolled ? 'default' : 'white'} size="md" className="z-10" />
+
             <div className="hidden md:flex items-center gap-8">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  className={cn(
-                    'font-heading font-medium text-body-sm transition-colors duration-fast relative',
-                    location.pathname === item.href
-                      ? 'text-brand-orange'
-                      : 'text-brand-navy hover:text-brand-orange'
-                  )}
-                >
-                  {item.label}
-                  {location.pathname === item.href && (
-                    <motion.div
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      className="absolute bottom-[-6px] left-0 right-0 h-0.5 bg-brand-orange rounded-full"
-                    />
-                  )}
-                </Link>
-              ))}
+              {navItems.map((item) => {
+                const href = getNavHref(item);
+                const isActive = isNavActive(item);
+                return (
+                  <Link
+                    key={item.href}
+                    to={href}
+                    data-nav-link
+                    className={cn(
+                      'font-heading font-medium text-body-sm transition-colors duration-fast relative',
+                      isActive || (isHomePage && item.anchor === 'home' && location.pathname === '/')
+                        ? 'text-brand-orange'
+                        : 'text-brand-navy hover:text-brand-orange'
+                    )}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <motion.div
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        className="absolute bottom-[-6px] left-0 right-0 h-0.5 bg-brand-orange rounded-full"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
             </div>
-            
+
             <div className="hidden lg:flex items-center gap-4">
               <a href={companyInfo.socialLinks.phone} className="flex items-center gap-1.5 text-body-sm text-brand-grey-600 hover:text-brand-orange transition-colors">
                 <Phone className="h-4 w-4" />
@@ -69,7 +124,7 @@ export function Header() {
                 <span>WhatsApp</span>
               </a>
             </div>
-            
+
             <button
               className="md:hidden p-2 rounded-lg text-brand-navy hover:bg-brand-grey-100 transition-colors"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -81,7 +136,7 @@ export function Header() {
             </button>
           </div>
         </Container>
-        
+
         <AnimatePresence>
           {isMobileMenuOpen && (
             <motion.div
@@ -93,20 +148,24 @@ export function Header() {
             >
               <Container className="py-6">
                 <div className="flex flex-col gap-4">
-                  {navItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      to={item.href}
-                      className={cn(
-                        'font-heading font-medium text-body-lg py-2 px-3 rounded-lg transition-colors',
-                        location.pathname === item.href
-                          ? 'bg-brand-orange/10 text-brand-orange'
-                          : 'text-brand-navy hover:bg-brand-grey-50 hover:text-brand-orange'
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
+                  {navItems.map((item) => {
+                    const href = getNavHref(item);
+                    return (
+                      <Link
+                        key={item.href}
+                        to={href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className={cn(
+                          'font-heading font-medium text-body-lg py-2 px-3 rounded-lg transition-colors',
+                          location.pathname === item.href
+                            ? 'bg-brand-orange/10 text-brand-orange'
+                            : 'text-brand-navy hover:bg-brand-grey-50 hover:text-brand-orange'
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
                   <div className="pt-4 border-t border-brand-grey-100 flex flex-col gap-3">
                     <a href={companyInfo.socialLinks.phone} className="flex items-center gap-3 text-body text-brand-navy hover:text-brand-orange transition-colors px-3 py-2 rounded-lg">
                       <Phone className="h-5 w-5 text-brand-orange" />
