@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ChevronLeft, ChevronRight, Expand, MapPin, Tag } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Expand, MapPin } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
@@ -231,8 +231,8 @@ export function Projects() {
                     <ChevronRight className="h-6 w-6" />
                   </button>
                 </>
-              }
-              
+              )}
+
               <div className="mt-6 text-center">
                 <p className="font-heading font-bold text-heading-md text-white">{currentProject.name}</p>
                 <p className="flex items-center justify-center gap-1 text-brand-navy-300 mt-1">

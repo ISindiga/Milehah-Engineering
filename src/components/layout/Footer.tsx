@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, Globe, MapPin, MessageSquare, Facebook, Twitter, Linkedin, Instagram, Youtube } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { companyInfo, footerLinks } from '../../data/company';
-import { cn } from '../../utils';
 
 export function Footer() {
   const whatsappUrl = `https://wa.me/${companyInfo.whatsapp}`;

@@ -1,14 +1,13 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Zap, Lightbulb, Video, DoorOpen, Fingerprint, ShieldAlert, Wifi, Cpu } from 'lucide-react';
+import { ArrowRight, Zap, Lightbulb, Video, DoorOpen, Fingerprint, ShieldAlert, Wifi, Cpu, Shield } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { services, serviceCategories } from '../../data/services';
-import { cn } from '../../utils';
 
-const serviceIcons = {
+const serviceIcons: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
   'Zap': Zap,
   'Lightbulb': Lightbulb,
   'Video': Video,
@@ -17,6 +16,7 @@ const serviceIcons = {
   'ShieldAlert': ShieldAlert,
   'Wifi': Wifi,
   'Cpu': Cpu,
+  'Shield': Shield,
 };
 
 export function Services() {
@@ -50,70 +50,73 @@ export function Services() {
               role="tab"
               aria-selected={false}
             >
-              <category.icon className="h-4 w-4 inline mr-1.5" />
+              {serviceIcons[category.icon] && <serviceIcons[category.icon] className="h-4 w-4 inline mr-1.5" />}
               {category.label}
             </motion.button>
           ))}
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
-          {services.map((service, index) => (
-            <motion.article
-              key={service.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.5, delay: index * 0.08 }}
-              className="group"
-              role="listitem"
-            >
-              <Card variant="interactive" padding="none" className="h-full overflow-hidden">
-                <div className="relative h-48 overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-br from-brand-navy/80 via-brand-teal/60 to-brand-navy/80 flex items-center justify-center">
-                    <serviceIcons[service.icon] className="h-16 w-16 text-white/90" />
+          {services.map((service, index) => {
+            const IconComponent = serviceIcons[service.icon];
+            return (
+              <motion.article
+                key={service.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-100px' }}
+                transition={{ duration: 0.5, delay: index * 0.08 }}
+                className="group"
+                role="listitem"
+              >
+                <Card variant="interactive" padding="none" className="h-full overflow-hidden">
+                  <div className="relative h-48 overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-brand-navy/80 via-brand-teal/60 to-brand-navy/80 flex items-center justify-center">
+                      <IconComponent className="h-16 w-16 text-white/90" />
+                    </div>
+                    <Badge variant="primary" className="absolute top-4 left-4">
+                      {serviceCategories.find(c => c.id === service.category)?.label}
+                    </Badge>
                   </div>
-                  <Badge variant="primary" className="absolute top-4 left-4">
-                    {serviceCategories.find(c => c.id === service.category)?.label}
-                  </Badge>
-                </div>
-                
-                <div className="p-6">
-                  <h3 className="font-heading font-bold text-heading-md text-brand-navy mb-2 group-hover:text-brand-orange transition-colors">
-                    {service.title}
-                  </h3>
-                  <p className="text-body text-brand-grey-600 mb-4 line-clamp-3">{service.shortDescription}</p>
                   
-                  <ul className="space-y-2 mb-6" aria-label="Key features">
-                    {service.features.slice(0, 4).map((feature, i) => (
-                      <li key={i} className="flex items-start gap-2 text-body-sm text-brand-grey-700">
-                        <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-brand-orange mt-2" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                    {service.features.length > 4 && (
-                      <li className="flex items-center gap-2 text-body-sm text-brand-orange font-medium">
-                        <span>+{service.features.length - 4} more features</span>
-                      </li>
-                    )}
-                  </ul>
-                  
-                  <div className="flex items-center gap-3 pt-4 border-t border-brand-grey-100">
-                    <Button variant="ghost" size="sm" asChild className="flex-1">
-                      <Link to={`/services#${service.id}`}>
-                        View Details
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </Button>
-                    <Button variant="primary" size="sm" asChild className="flex-1">
-                      <Link to="/contact">
-                        Get Quote
-                      </Link>
-                    </Button>
+                  <div className="p-6">
+                    <h3 className="font-heading font-bold text-heading-md text-brand-navy mb-2 group-hover:text-brand-orange transition-colors">
+                      {service.title}
+                    </h3>
+                    <p className="text-body text-brand-grey-600 mb-4 line-clamp-3">{service.shortDescription}</p>
+                    
+                    <ul className="space-y-2 mb-6" aria-label="Key features">
+                      {service.features.slice(0, 4).map((feature, i) => (
+                        <li key={i} className="flex items-start gap-2 text-body-sm text-brand-grey-700">
+                          <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-brand-orange mt-2" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                      {service.features.length > 4 && (
+                        <li className="flex items-center gap-2 text-body-sm text-brand-orange font-medium">
+                          <span>+{service.features.length - 4} more features</span>
+                        </li>
+                      )}
+                    </ul>
+                    
+                    <div className="flex items-center gap-3 pt-4 border-t border-brand-grey-100">
+                      <Button variant="ghost" size="sm" asChild className="flex-1">
+                        <Link to={`/services#${service.id}`}>
+                          View Details
+                          <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </Button>
+                      <Button variant="primary" size="sm" asChild className="flex-1">
+                        <Link to="/contact">
+                          Get Quote
+                        </Link>
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </Card>
-            </motion.article>
-          ))}
+                </Card>
+              </motion.article>
+            );
+          })}
         </div>
         
         <motion.div

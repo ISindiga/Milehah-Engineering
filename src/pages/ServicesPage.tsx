@@ -1,14 +1,14 @@
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Container } from '../components/ui/Container';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { Hero } from '../components/sections/Hero';
 import { CTA } from '../components/sections/CTA';
 import { services, serviceCategories } from '../data/services';
-import { cn } from '../utils';
+import { companyInfo } from '../data/company';
 
-const serviceIcons = {
+const serviceIcons: Record<string, () => React.ReactElement> = {
   'Zap': () => <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>,
   'Lightbulb': () => <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>,
   'Video': () => <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>,
@@ -22,6 +22,21 @@ const serviceIcons = {
 export function ServicesPage() {
   return (
     <>
+      <Helmet>
+        <title>Our Services | {companyInfo.name}</title>
+        <meta name="description" content="Explore Milehah Engineering's comprehensive engineering services: electrical installations, lighting solutions, CCTV surveillance, gate automation, access control, electric fence & intruder alarms, networking & structured cabling, and smart home automation in Kenya." />
+        <meta name="keywords" content="electrical installations Kenya, lighting solutions, CCTV surveillance systems, gate automation, access control systems, electric fence Kenya, networking structured cabling, smart home automation Kenya, engineering services" />
+        <meta property="og:title" content={`Our Services | ${companyInfo.name}`} />
+        <meta property="og:description" content="Comprehensive engineering services including electrical, security, automation, and networking solutions for residential, commercial, and industrial clients in Kenya." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://milehah.com/services" />
+        <meta property="og:image" content="https://milehah.com/images/hero/hero-main.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`Our Services | ${companyInfo.name}`} />
+        <meta name="twitter:description" content="Comprehensive engineering services including electrical, security, automation, and networking solutions for residential, commercial, and industrial clients in Kenya." />
+        <meta name="twitter:image" content="https://milehah.com/images/hero/hero-main.jpg" />
+        <link rel="canonical" href="https://milehah.com/services" />
+      </Helmet>
       <section className="relative min-h-[60vh] flex items-center bg-brand-navy overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-brand-navy via-brand-teal to-brand-navy-900" />
         <Container className="relative py-20 md:py-32">
@@ -43,7 +58,7 @@ export function ServicesPage() {
           </motion.div>
         </Container>
       </section>
-      
+
       <section className="section bg-white" aria-labelledby="services-list-title">
         <Container>
           <div className="mb-10 flex flex-wrap gap-2" role="tablist" aria-label="Service categories">
@@ -57,12 +72,12 @@ export function ServicesPage() {
                 role="tab"
                 aria-selected={false}
               >
-                <category.icon className="h-4 w-4 inline mr-1.5" />
+                {serviceIcons[category.icon] && <serviceIcons[category.icon] className="h-4 w-4 inline mr-1.5" />}
                 {category.label}
               </motion.button>
             ))}
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service, index) => (
               <motion.article
@@ -77,19 +92,21 @@ export function ServicesPage() {
                 <Card variant="interactive" padding="none" className="h-full overflow-hidden">
                   <div className="relative h-48 overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-br from-brand-navy/80 via-brand-teal/60 to-brand-navy/80 flex items-center justify-center">
-                      {serviceIcons[service.icon]?.({ className: 'h-16 w-16 text-white/90' })}
+                      <div className="h-16 w-16 text-white/90 flex items-center justify-center">
+  {serviceIcons[service.icon]?.()}
+</div>
                     </div>
                     <Badge variant="primary" className="absolute top-4 left-4">
                       {serviceCategories.find(c => c.id === service.category)?.label}
                     </Badge>
                   </div>
-                  
+
                   <div className="p-6">
                     <h3 className="font-heading font-bold text-heading-md text-brand-navy mb-2 group-hover:text-brand-orange transition-colors">
                       {service.title}
                     </h3>
                     <p className="text-body text-brand-grey-600 mb-4 line-clamp-3">{service.shortDescription}</p>
-                    
+
                     <ul className="space-y-2 mb-6" aria-label="Key features">
                       {service.features.slice(0, 4).map((feature, i) => (
                         <li key={i} className="flex items-start gap-2 text-body-sm text-brand-grey-700">
@@ -103,7 +120,7 @@ export function ServicesPage() {
                         </li>
                       )}
                     </ul>
-                    
+
                     <div className="flex items-center gap-3 pt-4 border-t border-brand-grey-100">
                       <Button variant="ghost" size="sm" className="flex-1">
                         View Details
@@ -119,7 +136,7 @@ export function ServicesPage() {
           </div>
         </Container>
       </section>
-      
+
       <section className="section bg-brand-grey-50" aria-labelledby="service-details-title">
         <Container>
           <motion.div
@@ -132,7 +149,7 @@ export function ServicesPage() {
             <h2 id="service-details-title" className="section-title">Service Details</h2>
             <p className="section-subtitle">Click on any service to explore its full capabilities and benefits.</p>
           </motion.div>
-          
+
           <div className="space-y-8">
             {services.map((service, index) => (
               <motion.article
@@ -147,7 +164,9 @@ export function ServicesPage() {
                   <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
                     <div className="lg:col-span-1">
                       <div className="aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-brand-navy via-brand-teal to-brand-navy-900 flex items-center justify-center mb-6">
-                        {serviceIcons[service.icon]?.({ className: 'h-24 w-24 text-white/90' })}
+                        <div className="h-24 w-24 text-white/90 flex items-center justify-center">
+  {serviceIcons[service.icon]?.()}
+</div>
                       </div>
                       <Badge variant="primary" className="mb-4 inline-block">
                         {serviceCategories.find(c => c.id === service.category)?.label}
@@ -155,7 +174,7 @@ export function ServicesPage() {
                       <h3 className="font-heading font-bold text-heading-xl text-brand-navy mb-4">{service.title}</h3>
                       <p className="text-body-lg text-brand-grey-600 leading-relaxed">{service.fullDescription}</p>
                     </div>
-                    
+
                     <div className="lg:col-span-2 space-y-8">
                       <div>
                         <h4 className="font-heading font-semibold text-heading-md text-brand-navy mb-4">Key Capabilities</h4>
@@ -168,7 +187,7 @@ export function ServicesPage() {
                           ))}
                         </ul>
                       </div>
-                      
+
                       <div>
                         <h4 className="font-heading font-semibold text-heading-md text-brand-navy mb-4">Benefits to You</h4>
                         <ul className="space-y-3">
@@ -182,7 +201,7 @@ export function ServicesPage() {
                           ))}
                         </ul>
                       </div>
-                      
+
                       <div className="pt-6 border-t border-brand-grey-200 flex flex-col sm:flex-row gap-4">
                         <Button variant="primary" size="lg">
                           Request Quote for {service.title}
@@ -199,7 +218,7 @@ export function ServicesPage() {
           </div>
         </Container>
       </section>
-      
+
       <CTA />
     </>
   );

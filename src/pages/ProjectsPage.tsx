@@ -1,16 +1,32 @@
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Container } from '../components/ui/Container';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { Hero } from '../components/sections/Hero';
 import { CTA } from '../components/sections/CTA';
 import { projects, projectCategories } from '../data/projects';
+import { companyInfo } from '../data/company';
 import { cn } from '../utils';
 
 export function ProjectsPage() {
   return (
     <>
+      <Helmet>
+        <title>Our Projects | {companyInfo.name}</title>
+        <meta name="description" content="Explore Milehah Engineering's portfolio of completed projects across residential, commercial, and industrial sectors in Kenya. View our work in electrical installations, security systems, automation, and networking." />
+        <meta name="keywords" content="engineering projects Kenya, electrical installation projects, CCTV installation projects, gate automation projects, access control projects, smart home projects Kenya, commercial electrical projects, industrial electrical projects" />
+        <meta property="og:title" content={`Our Projects | ${companyInfo.name}`} />
+        <meta property="og:description" content="Explore our portfolio of successful engineering projects across residential, commercial, and industrial sectors in Kenya." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://milehah.com/projects" />
+        <meta property="og:image" content="https://milehah.com/images/hero/hero-main.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`Our Projects | ${companyInfo.name}`} />
+        <meta name="twitter:description" content="Explore our portfolio of successful engineering projects across residential, commercial, and industrial sectors in Kenya." />
+        <meta name="twitter:image" content="https://milehah.com/images/hero/hero-main.jpg" />
+        <link rel="canonical" href="https://milehah.com/projects" />
+      </Helmet>
       <section className="relative min-h-[60vh] flex items-center bg-brand-navy overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-brand-navy via-brand-teal to-brand-navy-900" />
         <Container className="relative py-20 md:py-32">
@@ -32,7 +48,7 @@ export function ProjectsPage() {
           </motion.div>
         </Container>
       </section>
-      
+
       <section className="section bg-white" aria-labelledby="projects-list-title">
         <Container>
           <div className="mb-10 flex flex-wrap gap-2" role="tablist" aria-label="Project categories">
@@ -53,7 +69,7 @@ export function ProjectsPage() {
               </motion.button>
             ))}
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projects.map((project, index) => (
               <motion.article
@@ -76,7 +92,7 @@ export function ProjectsPage() {
                       height="450"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-brand-navy/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    
+
                     <div className="absolute top-4 left-4 right-4 flex justify-between">
                       <Badge variant="secondary">
                         {projectCategories.find(c => c.id === project.category)?.label}
@@ -85,7 +101,7 @@ export function ProjectsPage() {
                         <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                       </span>
                     </div>
-                    
+
                     <div className="absolute bottom-4 left-4 right-4">
                       <div className="bg-white/90 backdrop-blur-sm px-4 py-2 rounded-lg text-left shadow-lg">
                         <p className="font-heading font-medium text-brand-navy">{project.name}</p>
@@ -96,7 +112,7 @@ export function ProjectsPage() {
                       </div>
                     </div>
                   </div>
-                  
+
                   <div className="p-4 border-t border-brand-grey-100">
                     <div className="flex flex-wrap gap-2">
                       {project.services.slice(0, 3).map((service, i) => (
@@ -115,7 +131,7 @@ export function ProjectsPage() {
           </div>
         </Container>
       </section>
-      
+
       <section className="section bg-brand-grey-50" aria-labelledby="project-details-title">
         <Container>
           <motion.div
@@ -128,7 +144,7 @@ export function ProjectsPage() {
             <h2 id="project-details-title" className="section-title">Project Details</h2>
             <p className="section-subtitle">Detailed view of each project with full image galleries.</p>
           </motion.div>
-          
+
           <div className="space-y-8">
             {projects.map((project, index) => (
               <motion.article
@@ -167,7 +183,7 @@ export function ProjectsPage() {
                         </div>
                       )}
                     </div>
-                    
+
                     <div>
                       <div className="flex items-center gap-3 mb-4">
                         <Badge variant="secondary" className="text-body-sm">
@@ -175,13 +191,13 @@ export function ProjectsPage() {
                         </Badge>
                         <Badge variant="primary" className="text-body-sm">{project.location}</Badge>
                       </div>
-                      
+
                       <h3 className="font-heading font-bold text-display-sm text-brand-navy mb-4">{project.name}</h3>
-                      
+
                       {project.description && (
                         <p className="text-body-lg text-brand-grey-600 mb-6 leading-relaxed">{project.description}</p>
                       )}
-                      
+
                       <div className="mb-6">
                         <h4 className="font-heading font-semibold text-heading-sm text-brand-navy mb-3">Services Provided</h4>
                         <div className="flex flex-wrap gap-2">
@@ -190,7 +206,7 @@ export function ProjectsPage() {
                           ))}
                         </div>
                       </div>
-                      
+
                       <div className="pt-6 border-t border-brand-grey-200 flex flex-col sm:flex-row gap-4">
                         <Button variant="primary" size="lg">
                           Request Similar Project Quote
@@ -207,7 +223,7 @@ export function ProjectsPage() {
           </div>
         </Container>
       </section>
-      
+
       <CTA />
     </>
   );

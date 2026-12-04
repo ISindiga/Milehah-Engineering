@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X } from 'lucide-react';
 import { companyInfo } from '../../data/company';
 import { cn } from '../../utils';
@@ -7,22 +7,20 @@ import { cn } from '../../utils';
 export function FloatingWhatsApp() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
-  const [scrollY, setScrollY] = useState(0);
-  
+
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
-      setScrollY(y);
       setIsVisible(y < 100);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-  
+
   const whatsappUrl = `https://wa.me/${companyInfo.whatsapp}?text=${encodeURIComponent('Hello Milehah Engineering, I would like to inquire about your services.')}`;
-  
+
   if (!isVisible) return null;
-  
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -58,7 +56,7 @@ export function FloatingWhatsApp() {
             </motion.div>
           )}
         </AnimatePresence>
-        
+
         <motion.button
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}

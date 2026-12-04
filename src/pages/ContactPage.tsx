@@ -1,15 +1,13 @@
+import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { Container } from '../components/ui/Container';
 import { Card } from '../components/ui/Card';
-import { Input } from '../components/ui/Input';
-import { Textarea } from '../components/ui/Input';
-import { Select } from '../components/ui/Input';
+import { Input, Textarea, Select } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
-import { Hero } from '../components/sections/Hero';
 import { CTA } from '../components/sections/CTA';
 import { companyInfo } from '../data/company';
 import { services } from '../data/services';
-import { cn, validateEmail, validatePhone } from '../utils';
+import { validateEmail, validatePhone } from '../utils';
 import { useState } from 'react';
 import { MapPin, Phone, Mail, MessageSquare, Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
@@ -27,7 +25,7 @@ export function ContactPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [submitMessage, setSubmitMessage] = useState('');
-  
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -35,7 +33,7 @@ export function ContactPage() {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
   };
-  
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.name.trim()) newErrors.name = 'Name is required';
@@ -50,29 +48,44 @@ export function ContactPage() {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-  
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
-    
+
     setSubmitStatus('submitting');
-    
+
     await new Promise(resolve => setTimeout(resolve, 1500));
-    
+
     setSubmitStatus('success');
     setSubmitMessage('Thank you for your inquiry! We will contact you within 24 hours.');
     setFormData({ name: '', email: '', phone: '', service: '', location: '', message: '' });
-    
+
     setTimeout(() => {
       setSubmitStatus('idle');
       setSubmitMessage('');
     }, 5000);
   };
-  
+
   const whatsappUrl = `https://wa.me/${companyInfo.whatsapp}?text=${encodeURIComponent('Hello Milehah Engineering, I would like to inquire about your services.')}`;
-  
+
   return (
     <>
+      <Helmet>
+        <title>Contact Us | {companyInfo.name}</title>
+        <meta name="description" content="Contact Milehah Engineering for professional engineering solutions in Kenya. Get a free quote for electrical installations, security systems, automation, and networking services. Available 24/7 for emergencies." />
+        <meta name="keywords" content="contact Milehah Engineering, engineering quote Kenya, electrical installation quote, CCTV installation quote, gate automation quote, smart home automation quote, engineering company contact Kenya" />
+        <meta property="og:title" content={`Contact Us | ${companyInfo.name}`} />
+        <meta property="og:description" content="Get in touch with Milehah Engineering for professional engineering solutions. Request a free quote or contact us for emergency services." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://milehah.com/contact" />
+        <meta property="og:image" content="https://milehah.com/images/hero/hero-main.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`Contact Us | ${companyInfo.name}`} />
+        <meta name="twitter:description" content="Get in touch with Milehah Engineering for professional engineering solutions. Request a free quote or contact us for emergency services." />
+        <meta name="twitter:image" content="https://milehah.com/images/hero/hero-main.jpg" />
+        <link rel="canonical" href="https://milehah.com/contact" />
+      </Helmet>
       <section className="relative min-h-[50vh] flex items-center bg-brand-navy overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-brand-navy via-brand-teal to-brand-navy-900" />
         <Container className="relative py-16 md:py-24">
@@ -94,7 +107,7 @@ export function ContactPage() {
           </motion.div>
         </Container>
       </section>
-      
+
       <section className="section bg-brand-grey-50" aria-labelledby="contact-form-title">
         <Container>
           <motion.div
@@ -107,7 +120,7 @@ export function ContactPage() {
             <h2 id="contact-form-title" className="section-title">Send Us a Message</h2>
             <p className="section-subtitle">Tell us about your project and we'll get back to you with a detailed quote.</p>
           </motion.div>
-          
+
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -125,7 +138,7 @@ export function ContactPage() {
                     <p className="text-body text-brand-grey-600 mt-1">{companyInfo.address}</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start gap-4 p-6 bg-white rounded-xl border border-brand-grey-200 shadow-sm">
                   <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-brand-teal/10 flex items-center justify-center">
                     <Phone className="h-6 w-6 text-brand-teal" />
@@ -136,7 +149,7 @@ export function ContactPage() {
                     <p className="text-body-sm text-brand-grey-500 mt-1">Available 8am - 6pm, Mon - Sat</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start gap-4 p-6 bg-white rounded-xl border border-brand-grey-200 shadow-sm">
                   <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center">
                     <MessageSquare className="h-6 w-6 text-green-500" />
@@ -147,7 +160,7 @@ export function ContactPage() {
                     <p className="text-body-sm text-brand-grey-500 mt-1">We typically reply within minutes</p>
                   </div>
                 </div>
-                
+
                 <div className="flex items-start gap-4 p-6 bg-white rounded-xl border border-brand-grey-200 shadow-sm">
                   <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-brand-navy/10 flex items-center justify-center">
                     <Mail className="h-6 w-6 text-brand-navy" />
@@ -159,7 +172,7 @@ export function ContactPage() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="mt-8 p-6 bg-brand-navy rounded-xl text-white">
                 <h3 className="font-heading font-bold text-heading-md mb-4">Emergency Services</h3>
                 <p className="text-brand-navy-300 mb-4">Electrical emergency? Security system failure? Our rapid response team is available 24/7 for urgent situations.</p>
@@ -169,7 +182,7 @@ export function ContactPage() {
                 </a>
               </div>
             </motion.div>
-            
+
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -178,7 +191,7 @@ export function ContactPage() {
             >
               <Card padding="lg" className="shadow-lg shadow-brand">
                 <h3 className="font-heading font-bold text-heading-lg text-brand-navy mb-6">Request a Quote</h3>
-                
+
                 {submitStatus === 'success' && (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
@@ -193,7 +206,7 @@ export function ContactPage() {
                     </div>
                   </motion.div>
                 )}
-                
+
                 {submitStatus === 'error' && (
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
@@ -208,7 +221,7 @@ export function ContactPage() {
                     </div>
                   </motion.div>
                 )}
-                
+
                 <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                   <div className="grid sm:grid-cols-2 gap-5">
                     <Input
@@ -233,7 +246,7 @@ export function ContactPage() {
                       autoComplete="email"
                     />
                   </div>
-                  
+
                   <div className="grid sm:grid-cols-2 gap-5">
                     <Input
                       label="Phone Number"
@@ -257,7 +270,7 @@ export function ContactPage() {
                       required
                     />
                   </div>
-                  
+
                   <Input
                     label="Project Location"
                     name="location"
@@ -267,7 +280,7 @@ export function ContactPage() {
                     placeholder="e.g., Westlands, Nairobi"
                     required
                   />
-                  
+
                   <Textarea
                     label="Project Details"
                     name="message"
@@ -278,7 +291,7 @@ export function ContactPage() {
                     rows={5}
                     required
                   />
-                  
+
                   <Button type="submit" fullWidth size="lg" loading={submitStatus === 'submitting'}>
                     {submitStatus === 'submitting' ? (
                       <>
@@ -292,7 +305,7 @@ export function ContactPage() {
                       </>
                     )}
                   </Button>
-                  
+
                   <p className="text-center text-body-sm text-brand-grey-500">
                     By submitting, you agree to our <a href="#" className="link">Privacy Policy</a> and <a href="#" className="link">Terms of Service</a>.
                   </p>
@@ -302,7 +315,7 @@ export function ContactPage() {
           </div>
         </Container>
       </section>
-      
+
       <CTA />
     </>
   );

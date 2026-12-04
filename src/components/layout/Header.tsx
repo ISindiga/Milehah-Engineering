@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Phone, Mail, MessageSquare } from 'lucide-react';
-import { Button } from '../ui/Button';
 import { Container } from '../ui/Container';
 import { companyInfo, navItems } from '../../data/company';
 import { cn } from '../../utils';

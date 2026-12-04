@@ -5,7 +5,7 @@ import { FloatingWhatsApp } from '../common/FloatingWhatsApp';
 import { BackToTop } from '../common/BackToTop';
 
 interface LayoutProps {
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export function Layout({ children }: LayoutProps) {

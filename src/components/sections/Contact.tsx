@@ -3,14 +3,11 @@ import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, MessageSquare, Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Card } from '../ui/Card';
-import { Input } from '../ui/Input';
-import { Textarea } from '../ui/Textarea';
-import { Select } from '../ui/Input';
+import { Input, Textarea, Select } from '../ui/Input';
 import { Button } from '../ui/Button';
-import { Badge } from '../ui/Badge';
-import { companyInfo, navItems } from '../../data/company';
+import { companyInfo } from '../../data/company';
 import { services } from '../../data/services';
-import { cn, validateEmail, validatePhone } from '../../utils';
+import { validateEmail, validatePhone } from '../../utils';
 
 const serviceOptions = services.map(s => ({ value: s.id, label: s.title }));
 

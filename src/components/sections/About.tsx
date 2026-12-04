@@ -3,7 +3,6 @@ import { CheckCircle, Target, Lightbulb, Users, Award, TrendingUp } from 'lucide
 import { Container } from '../ui/Container';
 import { Card } from '../ui/Card';
 import { companyInfo } from '../../data/company';
-import { cn } from '../../utils';
 
 const values = [
   {
@@ -87,7 +86,7 @@ export function About() {
                 { label: 'Commercial Installations', value: '30+' },
                 { label: 'Industrial Systems', value: '15+' },
                 { label: 'Satisfied Clients', value: '100+' },
-              ].map((stat, i) => (
+              ].map((stat) => (
                 <div key={stat.label} className="p-4 bg-brand-navy-50 rounded-xl border border-brand-navy-100">
                   <p className="font-heading font-bold text-display-sm text-brand-navy">{stat.value}</p>
                   <p className="text-body-sm text-brand-grey-600 mt-1">{stat.label}</p>

@@ -4,7 +4,6 @@ import { ArrowRight, ChevronDown, Zap, Shield, Cpu, Wifi } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Container } from '../ui/Container';
 import { companyInfo } from '../../data/company';
-import { cn } from '../../utils';
 
 const heroIcons = [
   { icon: Zap, label: 'Electrical' },
