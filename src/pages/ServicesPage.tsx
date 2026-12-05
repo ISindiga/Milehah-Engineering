@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Container } from '../components/ui/Container';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -7,6 +8,7 @@ import { Button } from '../components/ui/Button';
 import { CTA } from '../components/sections/CTA';
 import { services, serviceCategories } from '../data/services';
 import { companyInfo } from '../data/company';
+import { ChevronDown, Check } from 'lucide-react';
 
 const serviceIcons: Record<string, (props?: React.SVGProps<SVGSVGElement>) => React.ReactElement> = {
   'Zap': (props) => <svg {...props} className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>,
@@ -20,6 +22,18 @@ const serviceIcons: Record<string, (props?: React.SVGProps<SVGSVGElement>) => Re
 };
 
 export function ServicesPage() {
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [expandedService, setExpandedService] = useState<string | null>(null);
+
+  const filteredServices = activeCategory === 'all'
+    ? services
+    : services.filter((s) => s.category === activeCategory);
+
+  const categories = [
+    { id: 'all', label: 'All Services', icon: null },
+    ...serviceCategories,
+  ];
+
   return (
     <>
       <Helmet>
@@ -37,9 +51,12 @@ export function ServicesPage() {
         <meta name="twitter:image" content="https://milehah.com/images/hero/hero-main.jpg" />
         <link rel="canonical" href="https://milehah.com/services" />
       </Helmet>
-      <section className="relative min-h-[60vh] flex items-center bg-brand-navy overflow-hidden">
+
+      {/* Hero Section */}
+      <section className="relative min-h-[50vh] flex items-center bg-brand-navy overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-brand-navy via-brand-teal to-brand-navy-900" />
-        <Container className="relative py-20 md:py-32">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=%2760%27 height=%2760%27 viewBox=%270 0 60 60%27 xmlns=%27http://www.w3.org/2000/svg%27%3E%3Cg fill=%27none%27 fill-rule=%27evenodd%27%3E%3Cg fill=%27%23ffffff%27 fill-opacity=%270.03%27%3E%3Cpath d=%27M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%27')] opacity-50" />
+        <Container className="relative py-16 md:py-24">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -59,164 +76,261 @@ export function ServicesPage() {
         </Container>
       </section>
 
-      <section className="section bg-white" aria-labelledby="services-list-title">
+      {/* Services Overview with Category Filter */}
+      <section className="section-sm bg-white" aria-labelledby="services-overview-title">
         <Container>
-          <div className="mb-10 flex flex-wrap gap-2" role="tablist" aria-label="Service categories">
-            {serviceCategories.map((category, i) => (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-10"
+          >
+            <h2 id="services-overview-title" className="section-title">Our Services</h2>
+            <p className="section-subtitle mt-2">Filter by category or browse all our engineering solutions</p>
+          </motion.div>
+
+          {/* Category Filter Tabs */}
+          <div className="flex flex-wrap justify-center gap-2 mb-10" role="tablist" aria-label="Service categories">
+            {categories.map((category, i) => (
               <motion.button
                 key={category.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + i * 0.05 }}
-                className="px-4 py-2 rounded-full text-body-sm font-medium transition-all duration-fast bg-brand-grey-100 text-brand-grey-600 hover:bg-brand-grey-200 hover:text-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal"
+                transition={{ delay: 0.05 + i * 0.03 }}
+                onClick={() => {
+                  setActiveCategory(category.id);
+                  setExpandedService(null);
+                }}
+                className={`
+                  px-4 py-2.5 rounded-full text-body-sm font-medium transition-all duration-fast
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal
+                  ${activeCategory === category.id
+                    ? 'bg-brand-navy text-white shadow-md'
+                    : 'bg-brand-grey-100 text-brand-grey-600 hover:bg-brand-grey-200 hover:text-brand-navy'
+                  }
+                `}
                 role="tab"
-                aria-selected={false}
+                aria-selected={activeCategory === category.id}
               >
                 {(() => {
-  const Icon = serviceIcons[category.icon];
-  return Icon ? <Icon className="h-4 w-4 inline mr-1.5" /> : null;
-})()}
+                  const Icon = category.icon ? serviceIcons[category.icon] : null;
+                  return Icon ? <Icon className="h-4 w-4 inline mr-1.5" /> : null;
+                })()}
                 {category.label}
               </motion.button>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service, index) => (
-              <motion.article
-                key={service.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-100px' }}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
-                className="group"
-                role="listitem"
-              >
-                <Card variant="interactive" padding="none" className="h-full overflow-hidden">
-                  <div className="relative h-48 overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-brand-navy/80 via-brand-teal/60 to-brand-navy/80 flex items-center justify-center">
-                      <div className="h-16 w-16 text-white/90 flex items-center justify-center">
-                        {serviceIcons[service.icon]?.({ className: 'h-16 w-16' })}
+          {/* Services Grid */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeCategory}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              role="list"
+              aria-label={`${activeCategory === 'all' ? 'All' : serviceCategories.find(c => c.id === activeCategory)?.label} services`}
+            >
+              {filteredServices.map((service, index) => (
+                <motion.article
+                  key={service.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: index * 0.06 }}
+                  className="group"
+                  role="listitem"
+                >
+                  <Card variant="interactive" padding="none" className="h-full overflow-hidden">
+                    {/* Service Image/Icon Area */}
+                    <div className="relative h-48 overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-br from-brand-navy/80 via-brand-teal/60 to-brand-navy/80 flex items-center justify-center">
+                        <div className="h-16 w-16 text-white/90 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                          {serviceIcons[service.icon]?.({ className: 'h-16 w-16' })}
+                        </div>
+                      </div>
+                      <Badge variant="primary" className="absolute top-4 left-4">
+                        {serviceCategories.find(c => c.id === service.category)?.label}
+                      </Badge>
+                      {/* Hover overlay */}
+                      <div className="absolute inset-0 bg-brand-navy/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span className="text-white font-medium text-body">View Details</span>
                       </div>
                     </div>
-                    <Badge variant="primary" className="absolute top-4 left-4">
-                      {serviceCategories.find(c => c.id === service.category)?.label}
-                    </Badge>
-                  </div>
 
-                  <div className="p-6">
-                    <h3 className="font-heading font-bold text-heading-md text-brand-navy mb-2 group-hover:text-brand-orange transition-colors">
-                      {service.title}
-                    </h3>
-                    <p className="text-body text-brand-grey-600 mb-4 line-clamp-3">{service.shortDescription}</p>
+                    <div className="p-6">
+                      <h3 className="font-heading font-bold text-heading-md text-brand-navy mb-2 group-hover:text-brand-orange transition-colors">
+                        {service.title}
+                      </h3>
+                      <p className="text-body text-brand-grey-600 mb-5 line-clamp-2">{service.shortDescription}</p>
 
-                    <ul className="space-y-2 mb-6" aria-label="Key features">
-                      {service.features.slice(0, 4).map((feature, i) => (
-                        <li key={i} className="flex items-start gap-2 text-body-sm text-brand-grey-700">
-                          <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-brand-orange mt-2" />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                      {service.features.length > 4 && (
-                        <li className="flex items-center gap-2 text-body-sm text-brand-orange font-medium">
-                          <span>+{service.features.length - 4} more features</span>
-                        </li>
-                      )}
-                    </ul>
+                      {/* Key Features Preview */}
+                      <ul className="space-y-2 mb-5" aria-label="Key features">
+                        {service.features.slice(0, 3).map((feature, i) => (
+                          <li key={i} className="flex items-start gap-2 text-body-sm text-brand-grey-700">
+                            <Check className="flex-shrink-0 h-4 w-4 text-brand-orange mt-0.5" />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                        {service.features.length > 3 && (
+                          <li className="flex items-center gap-2 text-body-sm text-brand-orange font-medium">
+                            <span>+{service.features.length - 3} more features</span>
+                          </li>
+                        )}
+                      </ul>
 
-                    <div className="flex items-center gap-3 pt-4 border-t border-brand-grey-100">
-                      <Button variant="ghost" size="sm" className="flex-1">
-                        View Details
-                      </Button>
-                      <Button variant="primary" size="sm" className="flex-1">
-                        Get Quote
-                      </Button>
+                      {/* Action Buttons */}
+                      <div className="flex items-center gap-3 pt-4 border-t border-brand-grey-100">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="flex-1"
+                          onClick={() => setExpandedService(expandedService === service.id ? null : service.id)}
+                        >
+                          {expandedService === service.id ? 'Hide Details' : 'View Details'}
+                          <ChevronDown className={`h-4 w-4 ml-1 transition-transform ${expandedService === service.id ? 'rotate-180' : ''}`} />
+                        </Button>
+                        <Button variant="primary" size="sm" className="flex-1" asChild>
+                          <a href={`/contact?service=${service.id}`}>Get Quote</a>
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                </Card>
-              </motion.article>
-            ))}
-          </div>
+                  </Card>
+
+                  {/* Expandable Service Details */}
+                  <AnimatePresence>
+                    {expandedService === service.id && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.3 }}
+                        className="mt-4"
+                      >
+                        <Card padding="lg" className="bg-brand-grey-50 border-brand-grey-200">
+                          <div className="space-y-6">
+                            <div className="grid sm:grid-cols-2 gap-4">
+                              {service.features.map((feature, i) => (
+                                <div key={i} className="flex items-start gap-3 p-3 bg-white rounded-xl">
+                                  <span className="flex-shrink-0 w-2 h-2 rounded-full bg-brand-orange mt-2" />
+                                  <span className="text-body text-brand-grey-700">{feature}</span>
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="pt-4 border-t border-brand-grey-200">
+                              <h4 className="font-heading font-semibold text-heading-sm text-brand-navy mb-3">Benefits</h4>
+                              <ul className="space-y-2">
+                                {service.benefits.map((benefit, i) => (
+                                  <li key={i} className="flex items-start gap-2 text-body-sm text-brand-grey-700">
+                                    <Check className="flex-shrink-0 h-4 w-4 text-brand-teal mt-0.5" />
+                                    <span>{benefit}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <div className="pt-4 border-t border-brand-grey-200 flex flex-col sm:flex-row gap-3">
+                              <Button variant="primary" size="md" className="flex-1 sm:flex-none" asChild>
+                                <a href={`/contact?service=${service.id}`}>Request Quote for {service.title}</a>
+                              </Button>
+                              <Button variant="secondary" size="md" className="flex-1 sm:flex-none" asChild>
+                                <a href="/contact">Contact Us</a>
+                              </Button>
+                            </div>
+                          </div>
+                        </Card>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.article>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+
+          {filteredServices.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center py-12"
+            >
+              <p className="text-brand-grey-600">No services found in this category.</p>
+            </motion.div>
+          )}
         </Container>
       </section>
 
-      <section className="section bg-brand-grey-50" aria-labelledby="service-details-title">
+      {/* Why Choose Us Section */}
+      <section className="section bg-brand-grey-50" aria-labelledby="why-choose-title">
         <Container>
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-100px' }}
             transition={{ duration: 0.6 }}
-            className="section-header mb-12"
+            className="section-header mb-12 text-center"
           >
-            <h2 id="service-details-title" className="section-title">Service Details</h2>
-            <p className="section-subtitle">Click on any service to explore its full capabilities and benefits.</p>
+            <h2 id="why-choose-title" className="section-title">Why Choose Milehah Engineering?</h2>
+            <p className="section-subtitle">We combine technical expertise with customer-first service to deliver exceptional results.</p>
           </motion.div>
 
-          <div className="space-y-8">
-            {services.map((service, index) => (
-              <motion.article
-                key={service.id}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { icon: 'Shield', title: 'Licensed & Insured', desc: 'Fully certified and insured for your peace of mind' },
+              { icon: 'Award', title: '10+ Years Experience', desc: 'Decade of delivering quality engineering solutions' },
+              { icon: 'Users', title: 'Expert Team', desc: 'Certified engineers and technicians on every project' },
+              { icon: 'Clock', title: 'Timely Delivery', desc: 'Projects completed on schedule and within budget' },
+            ].map((item, i) => (
+              <motion.div
+                key={item.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-100px' }}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
-                id={service.id}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="card-hover p-6 text-center"
               >
-                <Card padding="lg" className="overflow-hidden">
-                  <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
-                    <div className="lg:col-span-1">
-                      <div className="aspect-square rounded-xl overflow-hidden bg-gradient-to-br from-brand-navy via-brand-teal to-brand-navy-900 flex items-center justify-center mb-6">
-                        <div className="h-24 w-24 text-white/90 flex items-center justify-center">
-                          {serviceIcons[service.icon]?.({ className: 'h-24 w-24' })}
-                        </div>
-                      </div>
-                      <Badge variant="primary" className="mb-4 inline-block">
-                        {serviceCategories.find(c => c.id === service.category)?.label}
-                      </Badge>
-                      <h3 className="font-heading font-bold text-heading-xl text-brand-navy mb-4">{service.title}</h3>
-                      <p className="text-body-lg text-brand-grey-600 leading-relaxed">{service.fullDescription}</p>
-                    </div>
+                <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-brand-navy/10 flex items-center justify-center">
+                  {serviceIcons[item.icon]
+                    ? serviceIcons[item.icon]({ className: 'h-7 w-7 text-brand-navy' })
+                    : (
+                        <svg className="h-7 w-7 text-brand-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                      )}
+                </div>
+                <h3 className="font-heading font-bold text-heading-sm text-brand-navy mb-2">{item.title}</h3>
+                <p className="text-body text-brand-grey-600">{item.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </Container>
+      </section>
 
-                    <div className="lg:col-span-2 space-y-8">
-                      <div>
-                        <h4 className="font-heading font-semibold text-heading-md text-brand-navy mb-4">Key Capabilities</h4>
-                        <ul className="grid sm:grid-cols-2 gap-3">
-                          {service.features.map((feature, i) => (
-                            <li key={i} className="flex items-start gap-3 p-3 bg-brand-navy-50 rounded-xl hover:bg-brand-navy-100 transition-colors">
-                              <span className="flex-shrink-0 w-2 h-2 rounded-full bg-brand-orange mt-2" />
-                              <span className="text-body text-brand-grey-700">{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+      {/* Service Areas */}
+      <section className="section bg-white" aria-labelledby="areas-title">
+        <Container>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-100px' }}
+            transition={{ duration: 0.6 }}
+            className="section-header mb-12 text-center"
+          >
+            <h2 id="areas-title" className="section-title">We Serve All of Kenya</h2>
+            <p className="section-subtitle">Our team operates nationwide with local expertise in every region.</p>
+          </motion.div>
 
-                      <div>
-                        <h4 className="font-heading font-semibold text-heading-md text-brand-navy mb-4">Benefits to You</h4>
-                        <ul className="space-y-3">
-                          {service.benefits.map((benefit, i) => (
-                            <li key={i} className="flex items-start gap-3 p-4 bg-white rounded-xl border border-brand-grey-200">
-                              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-brand-teal/10 flex items-center justify-center">
-                                <svg className="h-3.5 w-3.5 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                              </span>
-                              <span className="text-body text-brand-grey-700 pt-0.5">{benefit}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="pt-6 border-t border-brand-grey-200 flex flex-col sm:flex-row gap-4">
-                        <Button variant="primary" size="lg">
-                          Request Quote for {service.title}
-                        </Button>
-                        <Button variant="secondary" size="lg">
-                          Contact Us
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              </motion.article>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
+            {['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Machakos', 'Nyeri', 'Meru', 'Kakamega', 'Kericho', 'Kitale'].map((area) => (
+              <motion.div
+                key={area}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, margin: '-50px' }}
+                transition={{ duration: 0.3 }}
+                className="px-4 py-3 rounded-xl bg-brand-grey-50 hover:bg-brand-navy-50 hover:text-white transition-colors cursor-default"
+              >
+                <span className="font-medium text-brand-navy">{area}</span>
+              </motion.div>
             ))}
           </div>
         </Container>

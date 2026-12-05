@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Phone, Mail, MessageSquare } from 'lucide-react';
@@ -23,6 +23,28 @@ export function Header() {
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [location.pathname]);
+
+  // Smooth scroll to anchor on home page
+  const scrollToSection = useCallback((anchor: string) => {
+    if (!isHomePage) return;
+    const element = document.getElementById(anchor);
+    if (element) {
+      const headerOffset = 80; // Account for fixed header
+      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+      const offsetPosition = elementPosition - headerOffset;
+      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+    }
+  }, [isHomePage]);
+
+  // Handle nav click - scroll to anchor on home page, navigate on other pages
+  const handleNavClick = useCallback((item: typeof navItems[0], e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isHomePage && item.anchor && item.anchor !== 'home') {
+      e.preventDefault();
+      scrollToSection(item.anchor);
+      setIsMobileMenuOpen(false);
+    }
+    // For 'home' anchor or other pages, let default behavior handle it
+  }, [isHomePage, scrollToSection]);
 
   // Scroll spy for active section highlighting (only on home page)
   useEffect(() => {
@@ -75,6 +97,11 @@ export function Header() {
     return location.pathname === item.href;
   };
 
+  // Determine if we should use <a> tag (for anchors on home page) or <Link> (for routes)
+  const shouldUseAnchor = (item: typeof navItems[0]) => {
+    return isHomePage && item.anchor && item.anchor !== 'home';
+  };
+
   return (
     <header className={cn(
       'fixed top-0 left-0 right-0 z-50 transition-all duration-normal',
@@ -89,6 +116,25 @@ export function Header() {
               {navItems.map((item) => {
                 const href = getNavHref(item);
                 const isActive = isNavActive(item);
+                const useAnchor = shouldUseAnchor(item);
+
+                if (useAnchor) {
+                  return (
+                    <a
+                      key={item.href}
+                      href={href}
+                      data-nav-link
+                      onClick={(e) => handleNavClick(item, e)}
+                      className={cn(
+                        'font-heading font-medium text-body-sm transition-colors duration-fast relative',
+                        'text-brand-navy hover:text-brand-orange'
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                }
+
                 return (
                   <Link
                     key={item.href}
@@ -150,6 +196,24 @@ export function Header() {
                 <div className="flex flex-col gap-4">
                   {navItems.map((item) => {
                     const href = getNavHref(item);
+                    const useAnchor = shouldUseAnchor(item);
+
+                    if (useAnchor) {
+                      return (
+                        <a
+                          key={item.href}
+                          href={href}
+                          onClick={(e) => handleNavClick(item, e)}
+                          className={cn(
+                            'font-heading font-medium text-body-lg py-2 px-3 rounded-lg transition-colors',
+                            'text-brand-navy hover:bg-brand-grey-50 hover:text-brand-orange'
+                          )}
+                        >
+                          {item.label}
+                        </a>
+                      );
+                    }
+
                     return (
                       <Link
                         key={item.href}
