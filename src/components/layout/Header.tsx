@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Phone, Mail, MessageSquare } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { companyInfo, navItems } from '../../data/company';
-import { Logo } from '../common/Logo';
 import { cn } from '../../utils';
 
 export function Header() {
@@ -105,12 +104,20 @@ export function Header() {
   return (
     <header className={cn(
       'fixed top-0 left-0 right-0 z-50 transition-all duration-normal',
-      isScrolled ? 'bg-white/95 backdrop-blur-md shadow-sm' : 'bg-transparent'
+      isScrolled
+        ? 'bg-white/95 backdrop-blur-md shadow-sm'
+        : 'bg-transparent'
     )}>
       <nav ref={navRef} className="relative" aria-label="Main navigation">
         <Container>
           <div className="flex items-center justify-between h-16 md:h-18">
-            <Logo variant={isScrolled ? 'default' : 'white'} size="md" className="z-10" />
+            <div className="flex items-center rounded-lg bg-white px-3 py-1.5 shadow-sm transition-all duration-normal">
+              <img
+                src="/images/logo-new.png"
+                alt={companyInfo.name}
+                className="h-10 md:h-12 w-auto"
+              />
+            </div>
 
             <div className="hidden md:flex items-center gap-8">
               {navItems.map((item) => {

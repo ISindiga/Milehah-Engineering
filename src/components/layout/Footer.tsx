@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, Globe, MapPin, MessageSquare, Facebook, Twitter, Linkedin, Instagram, Youtube } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { companyInfo, footerLinks } from '../../data/company';
-import { Logo } from '../common/Logo';
 
 export function Footer() {
   const whatsappUrl = `https://wa.me/${companyInfo.whatsapp}`;
@@ -14,7 +13,11 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-10">
           <div className="lg:col-span-2">
             <Link to="/" className="block mb-5" aria-label="Milehah Engineering Home">
-              <Logo variant="white" size="lg" />
+              <img
+                src="/images/logo-new.png"
+                alt={companyInfo.name}
+                className="h-12 w-auto filter brightness-0 invert"
+              />
             </Link>
             <p className="text-brand-navy-300 text-body mb-5 max-w-xs">
               {companyInfo.description}
